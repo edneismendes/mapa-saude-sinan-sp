@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mapa da Saúde · Estado de São Paulo · Ednei Mendes</title>
+  <meta name="description" content="Notificações semanais do Sinan por município de São Paulo, com faixa usual, divisões territoriais e explicações por IA. Dados abertos." />
+  <link rel="stylesheet" href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" />
+</head>
+<body>
+  <div class="solo-bar">
+    <a href="https://edneimendes.com.br/" class="solo-home">Ednei Mendes</a>
+    <a href="https://github.com/edneismendes/mapa-saude-sinan-sp" class="solo-home">GitHub</a>
+    <div class="lang" role="group" aria-label="Idioma"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button></div>
+  </div>
+  <div id="panel-map" class="panel open panel-wide" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+      <div class="mapx">
+        <header class="mapx-head">
+          <h2 id="mapTitle" data-i18n="mx.title"></h2>
+          <p data-i18n="map.sub"></p>
+        </header>
+        <div class="mapx-body">
+          <div class="mapx-map">
+            <div id="azmap" class="azmap" role="application" aria-label="Map"></div>
+            <div class="layers" id="layers">
+              <button type="button" class="layers-t" id="layersBtn" aria-expanded="true" data-i18n="mx.layers"></button>
+              <div class="layers-b" id="layersBody">
+                <div class="lg-group" id="divGroup">
+                  <b class="lg" data-i18n="mx.div"></b>
+                  <label><input type="radio" name="div" value="municipio" checked /><i class="sw" style="--c:#FFFFFF"></i><span data-i18n="mx.d.municipio"></span></label>
+                  <label><input type="radio" name="div" value="drs" /><i class="sw" style="--c:#FFD600"></i><span data-i18n="mx.d.drs"></span></label>
+                  <label><input type="radio" name="div" value="rras" /><i class="sw" style="--c:#00E676"></i><span data-i18n="mx.d.rras"></span></label>
+                  <label><input type="radio" name="div" value="rs" /><i class="sw" style="--c:#2979FF"></i><span data-i18n="mx.d.rs"></span></label>
+                  <hr />
+                </div>
+                <b class="lg" data-i18n="mx.color"></b>
+                <label><input type="radio" name="met" value="inc" checked /><span data-i18n="mx.l.inc"></span></label>
+                <label id="bubSit"><input type="radio" name="met" value="sit" /><span data-i18n="mx.l.sit"></span></label>
+                <hr />
+                <label><input type="checkbox" id="lyFill" checked /><span data-i18n="mx.l.fill"></span></label>
+                <label><input type="checkbox" id="lyBub" /><span data-i18n="mx.l.bub"></span></label>
+                <label><input type="checkbox" id="lyHeat" /><span data-i18n="mx.l.heat"></span></label>
+                <label><input type="checkbox" id="lyNames" /><span data-i18n="mx.l.names"></span></label>
+              </div>
+            </div>
+            <div class="legend legend-fl" id="legInc"><span data-i18n="map.legend"></span><i class="ramp"></i><small><b id="lo">0</b> → <b id="hi">0</b></small></div>
+            <div class="legend legend-fl" id="legShare" hidden>
+              <span data-i18n="mx.leg.share"></span>
+              <span><i class="dot" style="background:#94a3b8"></i><em>0%</em></span>
+              <span><i class="dot" style="background:#fde68a"></i><em>&lt;10%</em></span>
+              <span><i class="dot" style="background:#fbbf24"></i><em>&lt;25%</em></span>
+              <span><i class="dot" style="background:#fb923c"></i><em>&lt;50%</em></span>
+              <span><i class="dot" style="background:#fb7185"></i><em>≥50%</em></span>
+            </div>
+            <div class="legend legend-fl" id="legSit" hidden>
+              <span><i class="dot" style="background:#38bdf8"></i><em data-i18n="map.sit.below"></em></span>
+              <span><i class="dot" style="background:#94a3b8"></i><em data-i18n="map.sit.usual"></em></span>
+              <span><i class="dot" style="background:#fb7185"></i><em data-i18n="map.sit.above"></em></span>
+              <span><i class="dot" style="background:#475569"></i><em data-i18n="map.sit.na"></em></span>
+            </div>
+          </div>
+
+          <aside class="mapx-dash">
+            <div class="dash-ctl">
+              <label><span data-i18n="map.disease"></span><select id="disease"></select></label>
+              <label class="wk"><span data-i18n="map.year"></span>
+                <span class="wkrow"><input id="week" type="range" min="1" max="52" value="30" /><output id="weekOut">30</output></span>
+              </label>
+            </div>
+            <div class="selchip" id="selChip" hidden></div>
+            <div class="kpis" id="kpis"></div>
+            <h3 class="dh" id="trendT" data-i18n="mx.chart"></h3>
+            <div id="trend" class="trend"></div>
+            <h3 class="dh" data-i18n="mx.rank"></h3>
+            <ol id="rankList" class="rank"></ol>
+
+            <section class="att">
+              <h3 class="dh" data-i18n="mx.ai.t"></h3>
+              <button id="attBtn" type="button" class="ai-btn" data-i18n="mx.ai.btn"></button>
+              <div id="attOut" class="att-out" aria-live="polite"></div>
+              <p class="hint" data-i18n="mx.ai.note"></p>
+            </section>
+
+            <form id="ai" class="ai">
+              <h3 data-i18n="ai.title"></h3>
+              <p class="hint" data-i18n="ai.hint"></p>
+              <div class="row">
+                <input id="q" type="text" maxlength="400" data-i18n-ph="ai.placeholder" autocomplete="off" />
+                <button type="submit" data-i18n="ai.send">Ask</button>
+              </div>
+              <div id="answer" class="answer" aria-live="polite"></div>
+            </form>
+            <p class="demo" id="mapNote" data-i18n="map.demo"></p>
+            <details class="method"><summary data-i18n="map.method.t"></summary><p data-i18n="map.method.b"></p><p data-i18n="map.method.usual"></p></details>
+          </aside>
+        </div>
+      </div>
+    </div>
+  <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

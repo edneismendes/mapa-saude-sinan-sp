@@ -1,0 +1,59 @@
+{
+  "year": 2025,
+  "population_year": "2026",
+  "generated_at": "2026-12-01T19:52:09+00:00",
+  "diseases": [
+    "dengue",
+    "chikungunya",
+    "zika",
+    "leptospirosis"
+  ],
+  "history_years": {
+    "dengue": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "chikungunya": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "zika": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "leptospirosis": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ]
+  },
+  "usual_range": {
+    "window_weeks": 4,
+    "min_prior_years": 3,
+    "min_cases_to_flag": 5,
+    "rule": "above if window > Q3 of prior years, below if < Q1; \".\" = not enough history"
+  },
+  "case_definition": {
+    "dengue": "probable",
+    "chikungunya": "probable",
+    "zika": "probable",
+    "leptospirosis": "confirmed"
+  },
+  "sources": [
+    "DATASUS/MS Sinan public files",
+    "IBGE SIDRA 6579",
+    "IBGE municipality mesh"
+  ],
+  "note": "Aggregated weekly counts by week of symptom onset and municipality of residence. Preliminary data; under-reporting not corrected."
+}
