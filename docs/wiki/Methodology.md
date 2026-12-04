@@ -1,0 +1,6 @@
+- **Unit:** epidemiological week of symptom onset (Sunday to Saturday; week 1 is the first week with at least 4 days in January) and municipality of residence.
+- **Incidence:** cases per 100,000 people using the IBGE estimate.
+- **Usual range:** for each municipality and week, the last 4 weeks are compared with the same 4 weeks in up to 5 previous years. Above Q3 = above usual; below Q1 = below usual. At least 3 prior years are required, and fewer than 5 cases is never flagged.
+- **Case definitions:** probable cases for dengue, chikungunya and zika; confirmed cases for leptospirosis. The public dengue file does not include discarded cases.
+- **Caveats:** current-year data is preliminary; recent weeks are incomplete because of late reporting; under-reporting is not corrected.
+- **AI:** the attention card sends only aggregated counts to `/api/chat` (`mode: 'trend'`) and falls back to a plain rule if the model is unavailable. It never gives medical advice.
